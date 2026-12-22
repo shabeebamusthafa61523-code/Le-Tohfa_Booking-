@@ -10,13 +10,6 @@ const bookingSchema = new mongoose.Schema({
     type: String,
     required: [true, 'Phone number is required'],
     trim: true,
-    validate: {
-      validator: function (v) {
-        const digits = v.replace(/[\s\-\+]/g, '');
-        return /^\d{10}$/.test(digits);
-      },
-      message: (props) => `${props.value} is not a valid 10-digit phone number`,
-    },
   },
   startDate: {
     type: String, // YYYY-MM-DD

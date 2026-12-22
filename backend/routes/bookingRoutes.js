@@ -58,11 +58,9 @@ const doDatesOverlap = (startA, endA, typeA, startB, endB, typeB, currentId = nu
   return false;
 };
 
-// Helper to validate 10-15 digit phone number
+// Helper to validate non-empty phone number (no length/format restriction)
 const isValidPhone = (phone) => {
-  if (!phone) return false;
-  const digits = phone.replace(/[\s\-\+]/g, '');
-  return /^\d{10,15}$/.test(digits);
+  return Boolean(phone && String(phone).trim().length > 0);
 };
 
 // @route   GET /api/bookings
@@ -141,7 +139,7 @@ router.post('/', async (req, res) => {
     } = req.body;
 
     const isTemporary = (phone === '0000000000' || guestName === 'Temporary Block');
-    const finalPhone = isTemporary ? '0000000000' : (phone || '').replace(/\D/g, '');
+    const finalPhone = isTemporary ? '0000000000' : String(phone || '').trim();
     const finalGuestName = isTemporary ? 'Temporary Block' : (guestName || 'Guest').trim();
 
     if (!startDate || !endDate) {
@@ -149,7 +147,7 @@ router.post('/', async (req, res) => {
     }
 
     if (!isValidPhone(finalPhone)) {
-      return res.status(400).json({ message: 'Invalid phone number. Phone number must be between 10 and 15 digits.' });
+      return res.status(400).json({ message: 'Phone number is required' });
     }
 
     if (startDate > endDate) {
@@ -249,8 +247,8 @@ router.put('/:id', async (req, res) => {
   try {
     const { phone } = req.body;
 
-    if (phone && !isValidPhone(phone)) {
-      return res.status(400).json({ message: 'Invalid phone number. Phone number must be between 10 and 15 digits.' });
+    if (phone !== undefined && !isValidPhone(phone)) {
+      return res.status(400).json({ message: 'Phone number is required' });
     }
 
     if (req.inMemoryMode) {

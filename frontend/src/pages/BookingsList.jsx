@@ -64,9 +64,7 @@ export const BookingsList = () => {
   }, []);
 
   const validatePhone = (phoneNumber) => {
-    if (!phoneNumber) return 'Phone number is required';
-    const digitsOnly = phoneNumber.replace(/\D/g, '');
-    if (digitsOnly.length < 10 || digitsOnly.length > 15) return 'Phone number must be between 10 and 15 digits';
+    if (!phoneNumber || !String(phoneNumber).trim()) return 'Phone number is required';
     return '';
   };
 
@@ -902,15 +900,14 @@ export const BookingsList = () => {
               </div>
 
               <div className="form-group">
-                <label className="form-label">Phone Number (10 - 15 Digits)</label>
+                <label className="form-label">Phone Number</label>
                 <input
                   type="text"
                   className="form-input"
                   style={{ borderColor: editPhoneError ? '#ef4444' : undefined }}
                   value={editingBooking.phone}
-                  maxLength="15"
                   onChange={(e) => {
-                    const p = e.target.value.replace(/\D/g, '').slice(0, 15);
+                    const p = e.target.value;
                     setEditingBooking({ ...editingBooking, phone: p });
                     setEditPhoneError(validatePhone(p));
                   }}
@@ -960,7 +957,7 @@ export const BookingsList = () => {
 
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.5rem' }}>
                 <button type="button" className="btn btn-secondary" onClick={() => setEditingBooking(null)}>Cancel</button>
-                <button type="submit" className="btn btn-primary" disabled={Boolean(editPhoneError) || editingBooking.phone?.length < 10 || editingBooking.phone?.length > 15}>Save Changes</button>
+                <button type="submit" className="btn btn-primary" disabled={Boolean(editPhoneError) || !editingBooking.phone?.trim()}>Save Changes</button>
               </div>
             </form>
           </div>
